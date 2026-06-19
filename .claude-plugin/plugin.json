@@ -1,0 +1,18 @@
+{
+  "name": "linkedin-pain-finder",
+  "description": "Turn an offer into pain-first LinkedIn queries, ranked live posts, and thread-specific comment or outreach angles.",
+  "version": "0.1.0",
+  "author": {
+    "name": "William Flanagan",
+    "email": "wflanagan@audienti.com"
+  },
+  "homepage": "https://github.com/audienti/linkedin-pain-finder",
+  "repository": "https://github.com/audienti/linkedin-pain-finder",
+  "keywords": [
+    "linkedin",
+    "pain-discovery",
+    "prospecting",
+    "buyer-research",
+    "comment-drafting"
+  ]
+}
