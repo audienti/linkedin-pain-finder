@@ -1,6 +1,6 @@
-# LinkedIn Industry Signal Finder
+# LinkedIn Signal Finder
 
-LinkedIn Industry Signal Finder is a Codex and Claude Code plugin for turning
+LinkedIn Signal Finder is a Codex and Claude Code plugin for turning
 an offer into real LinkedIn posts and comments that reveal commercial
 opportunity in the open.
 
@@ -40,10 +40,11 @@ The plugin adds a research skill that:
 - runs bounded Apify-backed discovery against public LinkedIn post search
 - filters hiring noise, self-promo, weak-fit thought leadership, and AI slop
 - measures every run as `query -> seeds -> scraped threads -> external substantive discussion -> goodput opportunities -> posted engagement`
-- reports the retrieval contract as `raw surfaces -> market-relevant surfaces -> engage_now -> deepen_now`
+- reports the retrieval contract as `raw surfaces -> engage_now -> discard`
 - splits the kept set into `direct_buyer`, `visibility_leverage`, or `discard`
 - ranks the best posts by buying prediction, fit, urgency, and engagement opportunity
-- deepens shortlisted posts with a dedicated LinkedIn comments actor when needed
+- inspects post comments only after a hit already qualifies for engagement and
+  comment context will improve the reply
 - drafts thread-specific public comments or outreach angles when asked
 
 ## Runtime requirements
@@ -76,9 +77,17 @@ It works inside Codex by using the tools already available in the current run.
 5. Normalize the returned dataset into grouped posts plus linked comments and a ready-to-paste run-ledger row.
 6. Rank posts, penalize hiring/self-promo/AI slop, and classify each hit into
    commercial outcomes plus action types.
-7. Deepen the best posts with `harvestapi/linkedin-post-comments` if the
-   comments matter for fit or reply quality.
+7. Inspect the best posts with `harvestapi/linkedin-post-comments` only after a
+   hit already qualifies for engagement and comment context will improve the
+   reply.
 8. Draft casual, thread-specific public comments or outreach angles when asked.
+
+## Retrieval contract
+
+- The returned queue is `raw surfaces -> engage_now -> discard`.
+- There is no watchlist or maybe-later result bucket in the published contract.
+- `direct_buyer` and `visibility_leverage` are explanation lanes inside the
+  kept `engage_now` set, not separate queues to babysit.
 
 ## Usage
 
@@ -123,6 +132,31 @@ python3 skills/linkedin-pain-discovery/scripts/normalize_apify_search_results.py
 
 The memory resolver command is a read-only smoke test when run without
 `--scaffold`.
+
+## Marketplace source
+
+Marketplace entries can reference this repository:
+
+```text
+https://github.com/audienti/linkedin-pain-finder.git
+```
+
+For the Audienti Codex marketplace catalog, the entry should use:
+
+```json
+{
+  "name": "linkedin-pain-finder",
+  "source": {
+    "source": "url",
+    "url": "https://github.com/audienti/linkedin-pain-finder.git"
+  },
+  "policy": {
+    "installation": "AVAILABLE",
+    "authentication": "ON_INSTALL"
+  },
+  "category": "Sales"
+}
+```
 
 ## License
 

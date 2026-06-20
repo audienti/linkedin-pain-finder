@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 - 2026-06-20
+
+- Renamed the user-facing plugin surface to LinkedIn Signal Finder.
+- Tightened the publish contract to `raw surfaces -> engage_now -> discard`.
+- Added marketplace-source documentation for Audienti marketplace publishing.
+
 ## 0.1.0 - 2026-06-16
 
 Initial release.

@@ -48,7 +48,55 @@ CTA_RE = re.compile(
     r"\b(view my services|book an appointment|visit my website|book time|book a call)\b",
     re.IGNORECASE,
 )
+BUSINESS_CONTEXT_RE = re.compile(
+    r"\b(qbr|scorecard|renewal|renewals|procurement|purchasing|supplier|suppliers|fulfillment|support portal|support case|support cases|ticket|tickets|escalation|escalations|contract|contracts|compliance|budget|approval|approvals|purchase order|purchase orders|rfp|operations|infrastructure|colo|colocation|data center|credit risk|underwriting|aml|risk team|vendor management|vendor governance|vendor performance)\b",
+    re.IGNORECASE,
+)
+BUSINESS_ROLE_RE = re.compile(
+    r"\b(cio|cto|coo|vp|vice president|director|head of|procurement|purchasing|operations|sourcing|supply chain|infrastructure|it\b|risk|aml|credit|compliance)\b",
+    re.IGNORECASE,
+)
 URL_RE = re.compile(r"https?://\S+")
+QUERY_TOKEN_RE = re.compile(r"[a-z0-9]{3,}")
+QUERY_STOPWORDS = {
+    "search",
+    "page",
+    "post",
+    "activity",
+    "linkedin",
+    "using",
+    "with",
+    "this",
+    "that",
+    "latest",
+    "week",
+    "month",
+    "year",
+    "days",
+}
+BROAD_QUERY_TOKENS = {
+    "vendor",
+    "vendors",
+    "supplier",
+    "suppliers",
+    "metrics",
+    "scorecard",
+    "management",
+    "tool",
+    "tools",
+    "software",
+    "system",
+    "systems",
+    "platform",
+    "platforms",
+    "performance",
+    "tracking",
+    "support",
+    "governance",
+    "review",
+    "leverage",
+    "accountability",
+}
 
 
 def load_items(path: str | None) -> list[dict]:
@@ -232,6 +280,28 @@ def is_substantive_text(text: str) -> bool:
     return len(normalized.split()) >= 8
 
 
+def query_anchor_match(text: str, label: str) -> bool:
+    normalized = clean_text(label).lower()
+    if not normalized or normalized == "unknown":
+        return True
+    if "http://" in normalized or "https://" in normalized:
+        return True
+    anchor_tokens = {
+        token
+        for token in QUERY_TOKEN_RE.findall(normalized)
+        if token not in QUERY_STOPWORDS
+    }
+    if not anchor_tokens:
+        return True
+    text_tokens = set(QUERY_TOKEN_RE.findall(clean_text(text).lower()))
+    matched_tokens = anchor_tokens & text_tokens
+    specific_tokens = anchor_tokens - BROAD_QUERY_TOKENS
+    if specific_tokens:
+        return bool(specific_tokens & text_tokens)
+    minimum_overlap = 3 if len(anchor_tokens) >= 3 else len(anchor_tokens)
+    return len(matched_tokens) >= minimum_overlap
+
+
 def is_market_relevant_surface(
     *,
     substantive_root_text: bool,
@@ -276,17 +346,19 @@ def classify_commercial_path(
 def choose_action_type(
     *,
     commercial_path: str,
+    anchor_match: bool,
+    business_surface: bool,
+    request_signal: bool,
+    author_business_role: bool,
     root_operator_signal: bool,
     external_substantive_comment_count: int,
 ) -> str:
-    if commercial_path == "discard":
+    if commercial_path == "discard" or not anchor_match or not business_surface:
         return "discard"
-    if (
-        commercial_path == "visibility_leverage"
-        and external_substantive_comment_count == 0
-        and not root_operator_signal
-    ):
-        return "deepen_now"
+    if not request_signal and not author_business_role and external_substantive_comment_count == 0:
+        return "discard"
+    if external_substantive_comment_count == 0 and not root_operator_signal:
+        return "discard"
     return "engage_now"
 
 
@@ -336,12 +408,16 @@ def analyze_post(post: dict) -> dict:
     hiring = bool(HIRING_RE.search(root_text))
     ai_slop = bool(AI_SLOP_RE.search(root_text))
     consultant_like = bool(CONSULTANT_RE.search(author_line))
+    is_company_author = author_type == "company"
+    business_context = bool(BUSINESS_CONTEXT_RE.search(root_text))
+    author_business_role = bool(BUSINESS_ROLE_RE.search(author_line))
+    # ponytail: blunt business-surface gate; widen only when real false negatives show up.
+    business_surface = business_context or author_business_role or is_company_author
     seller_side_author = bool(
         consultant_like
         or SELLER_SIDE_RE.search(author_line)
         or CTA_RE.search(author_website_label)
     )
-    is_company_author = author_type == "company"
     visibility_only = (
         is_company_author
         or (
@@ -366,6 +442,8 @@ def analyze_post(post: dict) -> dict:
         )
     )
     root_operator_signal = (
+        business_surface
+        and
         not is_company_author
         and not seller_side_author
         and substantive_root_text
@@ -414,12 +492,17 @@ def analyze_post(post: dict) -> dict:
         hiring=hiring,
         ai_slop=ai_slop,
     )
+    anchor_match = query_anchor_match(root_text, query_label(post))
     action_type = choose_action_type(
         commercial_path=commercial_path,
+        anchor_match=anchor_match,
+        business_surface=business_surface,
+        request_signal=request_signal,
+        author_business_role=author_business_role,
         root_operator_signal=root_operator_signal,
         external_substantive_comment_count=external_substantive_comment_count,
     )
-    goodput_candidate = commercial_path != "discard"
+    goodput_candidate = action_type == "engage_now"
 
     post["normalizedText"] = root_text
     post["matchedQuery"] = query_label(post)
@@ -430,7 +513,11 @@ def analyze_post(post: dict) -> dict:
         "speakerPerspectiveHint": perspective,
         "authorTypeHint": author_type,
         "sellerSideAuthor": seller_side_author,
+        "businessContext": business_context,
+        "authorBusinessRole": author_business_role,
+        "businessSurface": business_surface,
         "marketRelevantSurface": market_relevant_surface,
+        "queryAnchorMatch": anchor_match,
         "requestSignal": request_signal,
         "painSignal": pain_signal,
         "strategicSignal": strategic_signal,
@@ -445,7 +532,7 @@ def analyze_post(post: dict) -> dict:
         "externalSubstantiveCommentCount": external_substantive_comment_count,
         "commercialClass": commercial_path,
         "actionType": action_type,
-        "needsDeepening": action_type == "deepen_now",
+        "needsDeepening": False,
         "goodputCandidate": goodput_candidate,
         "primaryFailureMode": failure_mode(
             {
@@ -564,19 +651,21 @@ def normalize(items: list[dict]) -> dict:
             1 for post in analyzed_posts if post["analysis"]["goodputCandidate"]
         ),
         "directBuyerCount": sum(
-            1 for post in analyzed_posts if post["analysis"]["commercialClass"] == "direct_buyer"
+            1
+            for post in analyzed_posts
+            if post["analysis"]["commercialClass"] == "direct_buyer"
+            and post["analysis"]["actionType"] == "engage_now"
         ),
         "visibilityLeverageCount": sum(
             1
             for post in analyzed_posts
             if post["analysis"]["commercialClass"] == "visibility_leverage"
+            and post["analysis"]["actionType"] == "engage_now"
         ),
         "engageNowCount": sum(
             1 for post in analyzed_posts if post["analysis"]["actionType"] == "engage_now"
         ),
-        "deepenNowCount": sum(
-            1 for post in analyzed_posts if post["analysis"]["actionType"] == "deepen_now"
-        ),
+        "deepenNowCount": 0,
         "discardCount": sum(
             1 for post in analyzed_posts if post["analysis"]["actionType"] == "discard"
         ),
@@ -594,7 +683,7 @@ def normalize(items: list[dict]) -> dict:
         ),
         "stopLossTriggered": summary["goodputOpportunityCount"] == 0,
         "spendDecision": (
-            "deepen_and_engage"
+            "engage_and_track_replies"
             if summary["goodputOpportunityCount"] > 0
             else "retune_queries_or_author_filters"
         ),

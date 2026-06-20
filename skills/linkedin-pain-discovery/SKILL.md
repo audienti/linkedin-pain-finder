@@ -1,9 +1,9 @@
 ---
 name: linkedin-pain-discovery
-description: Turn an offer URL or offer summary into predictive LinkedIn search queries and run Apify-backed LinkedIn search to find posts and comments that signal likely buying interest, real operating need, or useful public engagement context. Use when the user asks to find pain, buying signals, complaint posts, operator conversations, or comment opportunities on LinkedIn for a product, offer, or ICP.
+description: Turn an offer URL or offer summary into predictive LinkedIn signal queries and run Apify-backed LinkedIn search to find posts and comments worth engaging now for buyer signal or audience visibility. Use when the user asks to find signals, operator conversations, comment opportunities, or buying context on LinkedIn for a product, offer, or ICP.
 ---
 
-# LinkedIn Pain Discovery
+# LinkedIn Signal Discovery
 
 Convert an offer into ranked LinkedIn conversations that are predictive of
 buyer interest and worth public engagement across the industry, not just in a
@@ -65,6 +65,9 @@ direct-buyer queue.
 - Reuse stable tuning from memory unless fresh live results contradict it.
 - Optimize for `goodput`, not raw relevance or visibility.
 - A hit only counts as success when it exposes substantive external discussion and a credible public-engagement angle after promo, hiring, and slop suppression.
+- The returned queue is `raw surfaces -> engage_now -> discard`.
+- There is no watchlist, deepen-later, or maybe bucket in the published
+  contract. If it is not worth engaging now, discard it.
 - Treat this as industry search and engagement. `direct_buyer` is one lane,
   not the whole system.
 - Never let competitor, influencer, partner, or adjacent-offer surface
@@ -126,9 +129,8 @@ direct-buyer queue.
 - Normalize mixed dataset items before scoring. The post-search actor can
   return both `post` and `comment` items in the same dataset.
 - After ranking, classify each surviving hit into an action type:
-  `engage_now`, `deepen_now`, or `discard`.
+  `engage_now` or `discard`.
 - Default to `engage_now` when a useful public contribution is possible.
-- Use `deepen_now` when author-level fit looks strong but the post still needs more context before choosing a public comment or private follow-up.
 - When asked for a comment, write a post-specific comment that references
   concrete facts from the post and gives real help. Do not generate generic
   example comments.
@@ -338,8 +340,6 @@ direct-buyer queue.
    - content that reads like pipeline bait more than a lived operating problem
    - Then assign an action type:
    - `engage_now`: strong enough to write the comment or outreach now
-   - `deepen_now`: promising, but pull more thread or author context before
-     engaging
    - `discard`: low-fit, promo, slop, or no credible engagement path
    - Use `references/linkedin-engagement-rubric.md`.
 
@@ -419,4 +419,4 @@ direct-buyer queue.
 - `Run ledger`: the resolved run-ledger path and the row that should be appended
 - `Memory updates`: note files created or updated, and the main tuning captured
 - `Next moves`: follow-up queries, author or company surface expansions, or
-  comment-deepening steps for `deepen_now` hits
+  live reply follow-up after we have already engaged

@@ -1,7 +1,7 @@
 {
   "name": "linkedin-pain-finder",
-  "description": "Turn an offer into pain-first LinkedIn queries, ranked live posts, and thread-specific comment or outreach angles.",
-  "version": "0.1.0",
+  "description": "Turn an offer into ranked live LinkedIn posts and thread-specific comment or outreach angles for buyer signal or audience visibility.",
+  "version": "0.1.1",
   "author": {
     "name": "William Flanagan",
     "email": "wflanagan@audienti.com"

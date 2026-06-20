@@ -20,15 +20,6 @@ Use when any of these are true:
 - the buyer fit is too weak to justify engagement
 - you would have to force relevance to mention the offer
 
-### `monitor`
-
-Use when:
-
-- the pain language is useful, but the author is not a plausible buyer
-- the post gives market context, but there is no credible public contribution
-  angle yet
-- the post is useful for query tuning or narrative learning
-
 ### `public comment`
 
 Default mode when:

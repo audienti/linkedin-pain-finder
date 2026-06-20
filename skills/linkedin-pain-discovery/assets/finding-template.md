@@ -29,9 +29,8 @@
 ## Retrieval contract
 
 - Raw surfaces since window:
-- Market-relevant surfaces:
 - Engage now:
-- Deepen now:
+- Discard:
 
 ## Outcome split
 
@@ -74,4 +73,4 @@
 - Best signal families to expand:
 - Best search phrases to expand:
 - Best role or company anchors to narrow into:
-- Whether comment deepening is justified:
+- Best live reply follow-ups or search retunes:

@@ -1,7 +1,7 @@
 {
   "name": "linkedin-pain-finder",
-  "version": "0.1.0",
-  "description": "Turn an offer into pain-first LinkedIn queries, ranked live posts, and thread-specific comment or outreach angles.",
+  "version": "0.1.1",
+  "description": "Turn an offer into ranked live LinkedIn posts and thread-specific comment or outreach angles for buyer signal or audience visibility.",
   "author": {
     "name": "William Flanagan",
     "email": "wflanagan@audienti.com"
@@ -18,9 +18,9 @@
   ],
   "skills": "./skills/",
   "interface": {
-    "displayName": "LinkedIn Pain Finder",
-    "shortDescription": "Find real LinkedIn posts and comments where prospects describe the problem in their own words.",
-    "longDescription": "Turns an offer URL or short offer summary into pain-first LinkedIn search queries, runs bounded discovery against Apify-backed LinkedIn post search, ranks the best posts by buyer fit and urgency, filters hiring noise, self-promo, and AI slop, and drafts thread-specific comment or outreach angles when needed.",
+    "displayName": "LinkedIn Signal Finder",
+    "shortDescription": "Find real LinkedIn posts worth engaging now for buyer signal or audience visibility.",
+    "longDescription": "Turns an offer URL or short offer summary into LinkedIn search queries, runs bounded discovery against Apify-backed LinkedIn post search, filters hiring noise, self-promo, and AI slop, keeps only engage-now posts, and drafts thread-specific comment or outreach angles when needed.",
     "developerName": "William Flanagan",
     "category": "Sales",
     "capabilities": [
@@ -28,9 +28,9 @@
       "Write"
     ],
     "defaultPrompt": [
-      "Find LinkedIn pain for this offer and show the best posts.",
+      "Find LinkedIn signal for this offer and show the best posts.",
       "Turn this offer into LinkedIn search queries, findings, and comment angles.",
-      "Find real LinkedIn conversations where this ICP is describing the problem."
+      "Find real LinkedIn conversations where this ICP is exposing the problem or the audience."
     ],
     "brandColor": "#0A66C2"
   }
